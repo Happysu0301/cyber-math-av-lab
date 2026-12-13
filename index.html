@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Math AV Lab · 赛博数学视听实验室</title>
+  <meta name="description" content="理工科动态数学可视化与极客视听互动实验室：傅里叶谐波画圆、泛音合成与复变粒子场。" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb" aria-hidden="true"></div>
+      <div>
+        <h1>CYBER MATH <span class="accent">AV LAB</span></h1>
+        <p class="subtitle">赛博数学视听实验室 · Interactive Fourier &amp; Field Playground</p>
+      </div>
+    </div>
+
+    <nav class="lab-tabs" aria-label="实验模块切换">
+      <button class="tab-btn active" data-tab="fourier" type="button">
+        <span class="tab-index">01</span>
+        <span class="tab-label">傅里叶谐波视听</span>
+      </button>
+      <button class="tab-btn" data-tab="field" type="button">
+        <span class="tab-index">02</span>
+        <span class="tab-label">复变与频谱粒子场</span>
+        <span class="tab-badge">v1.1 分支预告</span>
+      </button>
+    </nav>
+
+    <div class="header-meta">
+      <span class="version-pill" id="app-version">v1.0 · main</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 实验一：傅里叶谐波画圆 & 泛音合成器 -->
+    <section id="panel-fourier" class="lab-panel active" aria-label="傅里叶谐波视听实验室">
+      <div class="stage-column">
+        <div class="canvas-card">
+          <div class="canvas-hud top-left">
+            <span class="hud-formula">z(t) = Σ cₖ · e^(i·ωₖ·t)</span>
+            <span class="hud-readout" id="fourier-readout">z(t) = 0.00 + 0.00i</span>
+          </div>
+          <div class="canvas-hud top-right">
+            <span class="hud-tip" id="draw-status">💡 提示：可直接在画布上按住鼠标手绘任意图案</span>
+          </div>
+
+          <canvas id="fourier-canvas"></canvas>
+
+          <div class="spectrum-strip">
+            <div class="spectrum-header">
+              <span>谐波幅值频谱 |cₖ|（前 24 阶主频）</span>
+              <span id="harmonic-summary">活跃圆环：24</span>
+            </div>
+            <canvas id="spectrum-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <aside class="control-column">
+        <div class="control-card">
+          <h2>预设几何与手绘</h2>
+          <div class="preset-grid" id="preset-buttons">
+            <button class="chip-btn active" data-preset="star" type="button">✦ 五角星</button>
+            <button class="chip-btn" data-preset="heart" type="button">♥ 心形线</button>
+            <button class="chip-btn" data-preset="lissajous" type="button">∞ 利萨如</button>
+            <button class="chip-btn" data-preset="bolt" type="button">⚡ 赛博闪电</button>
+            <button class="chip-btn" data-preset="square" type="button">⎍ 方波展开</button>
+          </div>
+
+          <div class="action-row">
+            <button class="btn secondary" id="btn-toggle-play" type="button">⏸ 暂停旋转</button>
+            <button class="btn ghost" id="btn-clear-trail" type="button">↺ 重置轨迹</button>
+          </div>
+        </div>
+
+        <div class="control-card">
+          <h2>数学参数调控</h2>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>谐波圆环数量 N</span>
+              <strong id="val-harmonics">24</strong>
+            </div>
+            <input id="slider-harmonics" type="range" min="1" max="80" value="24" />
+          </label>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>角速度倍率</span>
+              <strong id="val-speed">1.0×</strong>
+            </div>
+            <input id="slider-speed" type="range" min="0.2" max="2.8" step="0.1" value="1.0" />
+          </label>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>粒子霓虹强度</span>
+              <strong id="val-sparks">65%</strong>
+            </div>
+            <input id="slider-sparks" type="range" min="0" max="100" value="65" />
+          </label>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <input id="chk-circles" type="checkbox" checked />
+              <span>显示旋转本轮与向量箭头</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-grid" type="checkbox" checked />
+              <span>显示复平面极坐标参考网格</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-card audio-card">
+          <div class="audio-head">
+            <h2>泛音合成器引擎</h2>
+            <button class="btn primary small" id="btn-audio-toggle" type="button">🔇 开启声光联动</button>
+          </div>
+          <p class="card-desc">
+            根据当前几何图形的主谐波幅值 |cₖ|，用 Web Audio API 实时叠加多路正弦泛音，让你“听见”数学曲线的频谱结构。
+          </p>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>基频音高 (Hz)</span>
+              <strong id="val-basefreq">196 Hz (G3)</strong>
+            </div>
+            <input id="slider-basefreq" type="range" min="110" max="330" step="2" value="196" />
+          </label>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>输出音量</span>
+              <strong id="val-volume">35%</strong>
+            </div>
+            <input id="slider-volume" type="range" min="0" max="100" value="35" />
+          </label>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 实验二占位面板：将在 Git 分支实战中开发并合并 -->
+    <section id="panel-field" class="lab-panel" aria-label="复变与频谱粒子场预告">
+      <div class="branch-preview-card">
+        <div class="preview-icon">🌿</div>
+        <h2>实验二：复变映射与频谱引力粒子场</h2>
+        <p>
+          当前你看到的是主线稳定版 <code>main (v1.0)</code>。<br />
+          为了演练正规 Git 协作与防改崩流程，本模块将专门在独立分支
+          <code>feature/spectral-complex-field</code> 中开发验证，随后合并回主线并自动更新线上网页！
+        </p>
+        <div class="preview-checklist">
+          <span>✦ 复变势场 w = z² / 1/z / e^z 实时流体粒子</span>
+          <span>✦ 内置赛博节拍 / 麦克风频谱脉冲驱动</span>
+          <span>✦ 鼠标引力黑洞与涟漪交互</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Built with pure HTML · CSS · ES Modules · Canvas · Web Audio API</span>
+    <span>Hosted on GitHub Pages · Learning Git &amp; Web Dev the Right Way</span>
+  </footer>
+
+  <script type="module" src="./scripts/main.js"></script>
+</body>
+</html>
