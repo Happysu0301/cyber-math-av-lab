@@ -27,12 +27,12 @@
       <button class="tab-btn" data-tab="field" type="button">
         <span class="tab-index">02</span>
         <span class="tab-label">复变与频谱粒子场</span>
-        <span class="tab-badge">v1.1 分支预告</span>
+        <span class="tab-badge live">v1.1 新增</span>
       </button>
     </nav>
 
     <div class="header-meta">
-      <span class="version-pill" id="app-version">v1.0 · main</span>
+      <span class="version-pill" id="app-version">v1.1 · dual-lab</span>
     </div>
   </header>
 
@@ -145,22 +145,90 @@
       </aside>
     </section>
 
-    <!-- 实验二占位面板：将在 Git 分支实战中开发并合并 -->
-    <section id="panel-field" class="lab-panel" aria-label="复变与频谱粒子场预告">
-      <div class="branch-preview-card">
-        <div class="preview-icon">🌿</div>
-        <h2>实验二：复变映射与频谱引力粒子场</h2>
-        <p>
-          当前你看到的是主线稳定版 <code>main (v1.0)</code>。<br />
-          为了演练正规 Git 协作与防改崩流程，本模块将专门在独立分支
-          <code>feature/spectral-complex-field</code> 中开发验证，随后合并回主线并自动更新线上网页！
-        </p>
-        <div class="preview-checklist">
-          <span>✦ 复变势场 w = z² / 1/z / e^z 实时流体粒子</span>
-          <span>✦ 内置赛博节拍 / 麦克风频谱脉冲驱动</span>
-          <span>✦ 鼠标引力黑洞与涟漪交互</span>
+    <!-- 实验二：复变映射流体 & 音频频谱引力粒子场 -->
+    <section id="panel-field" class="lab-panel" aria-label="复变映射与频谱引力粒子场">
+      <div class="stage-column">
+        <div class="canvas-card">
+          <div class="canvas-hud top-left">
+            <span class="hud-formula" id="field-formula">f(z) = 1/(z - 0.85) - 1/(z + 0.85)</span>
+            <span class="hud-readout" id="field-readout">移动鼠标制造引力奇点 · 按住左键超新星斥力</span>
+          </div>
+          <div class="canvas-hud top-right">
+            <span class="hud-tip" id="field-tip">💡 开启“赛博脉冲”或“麦克风”，粒子将随频谱律动</span>
+          </div>
+
+          <canvas id="field-canvas"></canvas>
+
+          <div class="spectrum-strip">
+            <div class="spectrum-header">
+              <span>实时 FFT 音频频谱驱动槽（40 频段）</span>
+              <span id="field-audio-label">当前声源：静音纯视觉</span>
+            </div>
+            <canvas id="field-spectrum-canvas"></canvas>
+          </div>
         </div>
       </div>
+
+      <aside class="control-column">
+        <div class="control-card">
+          <h2>复变函数向量场 w = f(z)</h2>
+          <div class="preset-grid" id="field-presets">
+            <button class="chip-btn active" data-field="dipole" type="button">🧲 偶极旋涡</button>
+            <button class="chip-btn" data-field="saddle" type="button">✕ 双曲鞍场</button>
+            <button class="chip-btn" data-field="spiral" type="button">🌀 指数螺旋</button>
+            <button class="chip-btn" data-field="quantum" type="button">⚛ 量子干涉</button>
+          </div>
+
+          <button class="btn secondary full-width" id="btn-supernova" type="button">💥 触发中心超新星爆发</button>
+        </div>
+
+        <div class="control-card audio-card">
+          <h2>极客音频频谱驱动</h2>
+          <p class="card-desc">
+            用 Web Audio AnalyserNode 实时提取低频能量（Bass），让复平面粒子随电子节拍或你的环境声音爆发光环与加速流丝。
+          </p>
+          <div class="audio-mode-grid" id="field-audio-modes">
+            <button class="chip-btn active" data-audio="off" type="button">🔇 纯视觉</button>
+            <button class="chip-btn" data-audio="synth" type="button">🎵 赛博脉冲</button>
+            <button class="chip-btn" data-audio="mic" type="button">🎙️ 麦克风</button>
+          </div>
+        </div>
+
+        <div class="control-card">
+          <h2>粒子场流体参数</h2>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>粒子总数</span>
+              <strong id="val-particles">1100</strong>
+            </div>
+            <input id="slider-particles" type="range" min="400" max="2000" step="100" value="1100" />
+          </label>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>场强流速</span>
+              <strong id="val-flowspeed">1.0×</strong>
+            </div>
+            <input id="slider-flowspeed" type="range" min="0.4" max="2.4" step="0.1" value="1.0" />
+          </label>
+
+          <label class="slider-group">
+            <div class="slider-label">
+              <span>霓虹拖尾长度</span>
+              <strong id="val-trail">70%</strong>
+            </div>
+            <input id="slider-trail" type="range" min="15" max="95" value="70" />
+          </label>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <input id="chk-phase-color" type="checkbox" checked />
+              <span>按复数辐角 arg(f(z)) 相位色环着色</span>
+            </label>
+          </div>
+        </div>
+      </aside>
     </section>
   </main>
 
